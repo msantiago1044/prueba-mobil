@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="App móvil para probar conectividad, latencia y endpoints HTTP desde el celular.">
+  <title>Prueba Móvil · Test de Conexión</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Cpath d='M16 34a22 22 0 0 1 32 0' fill='none' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M23 42a13 13 0 0 1 18 0' fill='none' stroke='%2322c55e' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='50' r='4' fill='%23f8fafc'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+            <line x1="12" y1="20" x2="12.01" y2="20"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Prueba Móvil</h1>
+          <p class="subtitle">Diagnóstico de conexión</p>
+        </div>
+      </div>
+      <button type="button" id="themeToggle" class="icon-btn" aria-label="Cambiar tema">
+        <span id="themeIcon" aria-hidden="true">☀️</span>
+      </button>
+    </header>
+
+    <main class="content">
+      <!-- Estado general -->
+      <section class="card hero-card" aria-labelledby="status-heading">
+        <div class="status-row">
+          <span id="statusDot" class="dot dot-online" aria-hidden="true"></span>
+          <h2 id="status-heading" class="status-title">Verificando red…</h2>
+          <span id="statusBadge" class="badge badge-neutral">--</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <span class="metric-label">Latencia prom.</span>
+            <strong id="avgLatency" class="metric-value">-- ms</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Red móvil / Wi-Fi</span>
+            <strong id="netType" class="metric-value">--</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Bajada est.</span>
+            <strong id="downlink" class="metric-value">--</strong>
+          </div>
+        </div>
+
+        <button type="button" id="runAllBtn" class="btn-primary">
+          <span class="btn-label">Probar conexión ahora</span>
+        </button>
+      </section>
+
+      <!-- Pruebas automáticas de endpoints -->
+      <section class="card" aria-labelledby="endpoints-heading">
+        <div class="section-header">
+          <h2 id="endpoints-heading">Pruebas de endpoints</h2>
+          <span id="lastChecked" class="muted">Sin ejecutar</span>
+        </div>
+        <ul id="checksList" class="checks-list" aria-live="polite">
+          <!-- Renderizado dinámico -->
+        </ul>
+      </section>
+
+      <!-- Probar URL personalizada -->
+      <section class="card" aria-labelledby="custom-heading">
+        <h2 id="custom-heading">Probar tu servidor o API</h2>
+        <p class="helper-text">
+          Pega cualquier URL HTTPS (por ejemplo, un backend en Vercel, Render, Cloudflare Tunnel o ngrok) para verificar si responde desde tu celular.
+        </p>
+        <form id="customForm" class="custom-form" novalidate>
+          <label for="customUrl" class="sr-only">URL a probar</label>
+          <input
+            id="customUrl"
+            name="url"
+            type="url"
+            inputmode="url"
+            autocomplete="url"
+            placeholder="https://api.github.com/zen"
+            value="https://api.github.com/zen"
+            required
+          >
+          <div class="form-actions">
+            <select id="customMethod" aria-label="Método HTTP">
+              <option value="GET" selected>GET</option>
+              <option value="HEAD">HEAD</option>
+            </select>
+            <button type="submit" id="customTestBtn" class="btn-secondary">Probar URL</button>
+          </div>
+        </form>
+
+        <div id="customResult" class="custom-result hidden" aria-live="polite"></div>
+      </section>
+
+      <!-- Info del dispositivo -->
+      <section class="card" aria-labelledby="device-heading">
+        <h2 id="device-heading">Información del dispositivo</h2>
+        <dl class="info-list">
+          <div>
+            <dt>Plataforma</dt>
+            <dd id="infoPlatform">--</dd>
+          </div>
+          <div>
+            <dt>Pantalla</dt>
+            <dd id="infoScreen">--</dd>
+          </div>
+          <div>
+            <dt>Protocolo actual</dt>
+            <dd id="infoProtocol">--</dd>
+          </div>
+          <div>
+            <dt>Idioma</dt>
+            <dd id="infoLang">--</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Registro reciente -->
+      <section class="card" aria-labelledby="log-heading">
+        <div class="section-header">
+          <h2 id="log-heading">Historial reciente</h2>
+          <button type="button" id="clearLogBtn" class="link-btn">Limpiar</button>
+        </div>
+        <ul id="historyList" class="history-list">
+          <li class="muted empty-state">Aún no hay pruebas registradas.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Publicada en GitHub Pages · Lista para probar desde celular</p>
+    </footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
