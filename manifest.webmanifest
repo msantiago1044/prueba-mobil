@@ -1,0 +1,10 @@
+{
+  "name": "Prueba Móvil - Test de Conexión",
+  "short_name": "Prueba Móvil",
+  "description": "App web móvil para probar conectividad, latencia y endpoints HTTP desde el celular.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "lang": "es"
+}
